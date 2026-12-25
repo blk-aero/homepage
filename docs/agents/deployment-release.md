@@ -17,7 +17,7 @@ Source of truth: `DEPLOYMENT.md`.
 
 1. Open `/robots.txt` and confirm the sitemap URL is present.
 2. Open `/sitemap-index.xml` and confirm expected pages are listed.
-3. Validate key routes: `/`, `/solucoes`, `/cidades`, `/blog`, and `/solucoes/projeto-e-obra`.
+3. Validate the [rural destinations](#rural-page-release), privacy page and the eight unfinished routes.
 4. Run GTM preview checks for the configured GTM container.
 5. Run PageSpeed checks for primary landing pages on mobile and desktop.
 6. Check production cache headers.
@@ -74,10 +74,25 @@ Expected result:
 - `/_astro/*` and `/fonts/lato/*` return a long browser cache lifetime, ideally `cache-control: public, max-age=31536000, immutable`.
 - `cf-cache-status` may be `MISS` immediately after a purge; repeat the asset check to confirm the rule is cache-eligible.
 
-## Weekly Rollout QA
+## Rural page release
 
-TODO: Restore or replace the old rollout QA runbook before reintroducing generated service, city, blog, case, or offer pages.
+The active template is `src/components/RuralPage.astro`. Use only the six
+reviewed entries in `src/lib/rural-cities.ts`. The file holds each municipal
+reference, access check and illustration caption. Do not generate a directory
+from a place-name list.
 
-- Current active routes are the homepage plus temporary support pages for Soluções, Cidades, Blog, and homepage detail paths.
-- Do not reintroduce generated routes, rollout controls, or archived content workflows as incidental cleanup.
-- Before any rollout restoration, define the source of truth and validation checklist in a live, non-archived guide.
+1. Check each source, the actual service area, the owner question and the
+   access instructions. Attribute municipal references and label the original
+   diagrams. Recheck the scope before publishing any client evidence.
+2. Run the [verification matrix](testing.md). Inspect the static HTML, metadata,
+   images, headings, navigation, keyboard flow and mobile rendering. The site
+   has eight sitemap entries and eight crawlable unfinished pages with noindex.
+3. Verify the live canonical URL on each city page and the two fragments
+   `#venda` and `#heranca`. Keep query parameters before fragments.
+4. Check all five WhatsApp positions, the two optional fields, blank entry,
+   storage failure and direct fallback. Check the [tracking guide](../marketing-operations.md)
+   before using a page for paid traffic. A site deployment alone does not start an ad.
+5. Record reviewer, source dates, commit, content, template and illustration
+   versions, test results and unresolved risks in the release record.
+
+A broader generated rollout needs its own scope and release checks.

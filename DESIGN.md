@@ -108,7 +108,8 @@ Use these before adding new abstractions:
 - Site config: `src/lib/site-config.ts`
 - WhatsApp CTAs: `src/components/WhatsAppCTA.astro`
 - Final CTA composer: `src/components/HomeFinalWhatsAppComposer.astro`
-- Hero carousel: `src/components/HomeHeroShowcase.astro`
+- Shared rural offer and static hero in `src/components/RuralPage.astro` and `HomeHeroShowcase.astro`.
+- City-specific context and diagrams in `src/lib/rural-cities.ts` and `src/components/ParcelExample.astro`.
 - Proof band: `src/components/HomeProofBand.astro`
 - Cookie notice: `src/components/SimpleCookieNotice.astro`
 - Brand/social icons: `src/components/BrandIcon.astro`
@@ -412,26 +413,28 @@ Rules:
 
 ## BLK Page Recipes
 
-### BLK Authority + Triage Homepage
+### Rural service homepage and six city pages
 
-Purpose: build trust in BLK Aero and route visitors into the right commercial
-path.
+Use one route template. The homepage is the general rural offer. Link only
+to completed pages for the six reviewed municipalities. Put the local question,
+municipal source, access instructions and labelled diagram on each local page.
+Explain that the team travels from São José dos Campos. Confirm individual access.
 
-Current order:
+1. Use one static, responsive rural illustration and a caption. Keep the offer
+   and WhatsApp action before the illustration on a small screen.
+2. Keep `#venda`, `#heranca` and document discrepancies as three visible
+   owner situations. Keep enough scroll padding for the header. Show the
+   municipality when arriving directly at a situation.
+3. Show the survey, document check and contracted deliverables. Label example
+   geometry as an illustration without scale. Retain the partner's role.
+4. Explain the four steps. Link to cities from the homepage. Use native
+   disclosure controls for the FAQs.
+5. Preserve the nav, hero, situations, composer and footer WhatsApp positions.
+   Both municipality and situation are optional. Only the final link includes
+   those entries in the message. Do not forward the message to analytics.
 
-1. Hero
-2. Compact proof
-3. Triage cards
-4. Deliverables
-5. Visualization platform
-6. Technical confidence
-7. Portfolio
-8. FAQ
-9. Final CTA
-
-Do not reorder casually. This order supports the persuasion model: promise,
-trust, routing, deliverables, visual understanding, method, proof, objections,
-conversion.
+The other recipes below apply to future work only. The six reviewed pages
+use the [release guide](docs/agents/deployment-release.md#rural-page-release).
 
 ### Cluster Detail Page
 
@@ -507,225 +510,9 @@ Use a quiet list/index layout:
 
 ### Temporary Support Page
 
-Use only when a route must exist for release safety while the real destination is
-out of scope.
-
-Current minimal pattern:
-
-```astro
-<BaseLayout title="..." description="...">
-  <section class="surface rounded-lg p-6 text-center">
-    <h1 class="text-3xl font-bold">Em Construção</h1>
-  </section>
-</BaseLayout>
-```
-
-Do not let temporary pages accumulate into pseudo-content. When the route becomes
-important, replace it with the correct page recipe.
-
-## BLK Homepage Section Recipes
-
-### Hero
-
-Canonical promise:
-
-```text
-Do terreno real à decisão segura e auditável
-```
-
-Canonical subheadline:
-
-```text
-A BLK transforma áreas, obras e ativos físicos em mapas, medições, peças técnicas e modelos 3D com rastreabilidade visual para reduzir retrabalho, destravar aprovações e tornar decisões técnicas claras para todos os envolvidos.
-```
-
-Rules:
-
-- Combine concise commercial copy with a quiet technical visual.
-- Use the right-side service-cluster carousel for the current homepage.
-- No arrow controls. Use small dots only.
-- Respect reduced motion by disabling auto-cycling when requested.
-- Pause on hover/focus and stop after dot click.
-- Use real/generated project-evidence imagery from `src/assets/homepage/hero`.
-- Keep metrics compact: three small label/value blocks.
-- Do not turn the hero into a services grid or a static drone glamour shot.
-
-### Compact Proof Band
-
-Rules:
-
-- Place after hero and before triage cards.
-- Group order: `Credenciais e Associações`, then `Clientes e Projetos Atendidos`.
-- Use `HomeProofBand.astro`; do not duplicate inline proof markup.
-- Source proof items from the homepage proof content model.
-- Approved proof logos live under `src/assets/homepage/proof-logos`.
-- Use text fallback only when no public logo asset exists.
-- Keep proof compact and non-decorative.
-
-### Triage Cards
-
-Section heading:
-
-```text
-Escolha a base técnica ideal para o seu projeto
-```
-
-Section intro:
-
-```text
-Selecione o caminho mais próximo da sua demanda. A BLK ajuda a transformar localização e objetivo em escopo, prazo e entregáveis técnicos.
-```
-
-Current clusters:
-
-- `Projeto e Obra`
-- `Regularização Rural`
-- `Regularização Urbana`
-- `Volumetria e Medição`
-- `Monitoramento e Inteligência Geográfica`
-
-Rules:
-
-- Keep clusters aligned with `homepageClusters`.
-- Cards should summarize buyer outcome, not list every related service.
-- Triage cards should not use tags; tags belong in deliverables and portfolio.
-- Use one section-level WhatsApp CTA and quiet `Ver detalhes` links.
-- Detail paths can lead to temporary pages now and full cluster pages later.
-
-### Deliverables
-
-Eyebrow:
-
-```text
-O QUE VOCÊ RECEBE
-```
-
-Heading:
-
-```text
-Bases técnicas para destravar decisões
-```
-
-Current public card labels:
-
-- `Projeto e Obra`
-- `Regularização e Aprovação`
-- `Medição e Auditoria`
-- `Alinhamento Visual`
-
-Rules:
-
-- Show deliverables before method.
-- Use decision-first groups, not raw file-format lists.
-- Use prose plus about four short tags per card.
-- Keep `Planta Ambiental` and `LEPAC` under regularization/approval.
-- `MDT` can be used as the homepage-level terrain-model tag without pairing it
-  with `MDS`.
-- Use `modelo 3D` rather than `maquete 3D` for geospatial delivery examples.
-
-### Visualization Platform
-
-Buyer-facing label:
-
-```text
-App de Visualização e Compartilhamento
-```
-
-Rules:
-
-- Present the internal client visualization platform publicly with this label.
-- Lead with the viewer benefit, not the file repository.
-- Explain that stakeholders can inspect orthophotos, point clouds, models,
-  evidence, drawings, memorials, and technical files without specialized
-  software.
-- Use "sem depender de software especializado"; do not imply replacement for
-  CAD, GIS, or technical tools.
-- Treat the section as proof/differentiation, not as a separate CTA.
-- Copy-left and screenshot-right on desktop; stack copy before screenshot on
-  mobile.
-- Show the real app screenshot cleanly and prominently.
-- Avoid download-focused copy such as "baixar arquivos" as a main proof line.
-- Do not emphasize the default 20-day access window on the homepage.
-
-### Technical Confidence
-
-Section title:
-
-```text
-Como garantimos confiança técnica
-```
-
-Rules:
-
-- Explain how BLK earns technical trust.
-- Keep method copy tied to buyer decisions.
-- Mention GNSS, control points, checkpoints, PEC-PCD, ABNT NBR 13133,
-  INCRA/SIGEF, and aerolevantamento rules only where relevant.
-- Communicate drone/aerolevantamento advantage as dense detail with validated
-  accuracy, not a blanket claim that drone survey is more precise.
-- Use `Categoria A em Aerolevantamento` as the public trust-badge wording.
-- Use a horizontal stepper on desktop and stacked steps on mobile.
-
-### Portfolio / Proof Snippets
-
-Eyebrow:
-
-```text
-PORTFÓLIO
-```
-
-Rules:
-
-- Use anonymized cluster proof patterns.
-- Keep the intro to a single short sentence.
-- Use concrete project patterns rather than generic category labels.
-- Show the service-cluster label as a small muted label and the example name as
-  the card title.
-- Use artifact-shaped skeletons or designed evidence placeholders for the first
-  production pass.
-- Replace placeholders with curated anonymized real miniatures only after asset
-  selection, anonymization, cropping, and client-exposure review.
-- Keep cards dimensionally consistent.
-- Do not include per-card detail links in the current pass.
-- Do not imply named case studies unless public-use permission is clear.
-- A named public anchor can appear when BLK is comfortable showing it publicly.
-
-### FAQ
-
-Rules:
-
-- FAQ answers should be short, practical, and buying-focused.
-- Avoid price anchors on the homepage.
-- Explain that price depends on area, access, deliverables, urgency, and norms.
-- Use 5/7/10 days only as an initial timing reference, confirmed after scope.
-- Use `App de Visualização e Compartilhamento` wording in the visualization
-  answer.
-- Explain aerolevantamento registration as a practical risk reducer when formal
-  use requires it.
-
-### Final WhatsApp Composer
-
-Heading:
-
-```text
-Envie localização e objetivo do projeto
-```
-
-Rules:
-
-- Use a compact composer, not a long lead form.
-- Fields: `Localização do projeto` and `Objetivo`.
-- Location placeholder: `Cidade, bairro, endereço ou link do mapa`.
-- Location max length: `300`.
-- Objective should be a selector based on buyer objectives, not a raw file-format
-  list.
-- Include `Ainda não sei, preciso de orientação`.
-- Avoid blocking validation in the first pass.
-- Desktop: horizontal location, objective, CTA.
-- Mobile: stacked controls.
-- Use light green full-bleed band, white/near-white controls, darker green
-  button.
-- Do not wrap the whole composer in a heavy white card.
+The eight unfinished routes use `UnfinishedPage.astro`. Keep their addresses
+available with `noindex,follow`, a descriptive heading and a useful link to
+the homepage. Omit these routes from the sitemap and active navigation.
 
 ## BLK Copy Rules
 
@@ -738,8 +525,7 @@ Rules:
 - Use `orçamento` carefully; the current contact framing is proposal-led and
   starts by understanding location and objective.
 - Keep proof snippets short and anonymized.
-- Use exact glossary terms from `CONTEXT.md` for homepage concepts and service
-  clusters.
+- Follow the active rural offer in `GLOSSARY.md` for public copy.
 - Prefer "entregas" over "arquivos" when describing the visualization platform
   so it does not read like a download folder.
 - Use `PORTFÓLIO`, not `PORTIFOLIO`.
@@ -775,11 +561,10 @@ Asset rules:
 ## Runtime, Analytics, and Consent Boundaries
 
 - Keep the simple cookie notice.
-- Use the Simple Cookie Notice copy defined in `CONTEXT.md`.
+- State that measurement starts when the page opens. Keep the notice in the document flow.
 - Link the notice's `Política de Privacidade` text to the privacy policy page.
 - Keep `OK` as the only notice button label.
-- Dismiss the notice only when the visitor clicks `OK`; continued browsing can
-  indicate agreement without automatically hiding the notice.
+- The OK button only hides the notice. It makes no change to measurement.
 - Keep the privacy policy page in the footer navigation, not the primary nav.
 - Use existing GTM, attribution, data-layer, and WhatsApp helpers.
 - Do not expose raw UTM/GCLID attribution fields in WhatsApp message text.

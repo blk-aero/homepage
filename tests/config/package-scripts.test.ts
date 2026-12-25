@@ -21,9 +21,10 @@ describe("project scripts", () => {
     expect(config).toContain("reuseExistingServer: process.env.PLAYWRIGHT_REUSE_SERVER === \"1\"");
   });
 
-  it("keeps hero image IDs type-checked instead of casting lookups", () => {
+  it("uses a single static local image with a responsive source set", () => {
     const hero = readFileSync("src/components/HomeHeroShowcase.astro", "utf8");
-    expect(hero).toContain("type HeroImageId = keyof typeof heroImages;");
-    expect(hero).not.toContain("as keyof typeof heroImages");
+    expect(hero).toContain("blk-hero-e-regularizacao-rural.webp");
+    expect(hero).toContain("widths={");
+    expect(hero).not.toMatch(/setInterval|carousel|<script/i);
   });
 });

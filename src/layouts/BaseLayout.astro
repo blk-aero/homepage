@@ -13,6 +13,8 @@ import { getSiteConfig } from "../lib/site-config";
 
 type Props = {
   title: string;
+  service?: string;
+  city?: string;
   description?: string;
   canonicalPath?: string;
   jsonLd?: Record<string, unknown> | null;
@@ -20,6 +22,8 @@ type Props = {
 
 const {
   title,
+  service,
+  city,
   description = null,
   canonicalPath = Astro.url.pathname,
   jsonLd = null
@@ -63,13 +67,16 @@ const faviconSrc = typeof faviconPng === "string" ? faviconPng : faviconPng.src;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
+    <link rel="preload" href="/fonts/lato/lato-v25-latin-400.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+    <link rel="preload" href="/fonts/lato/lato-v25-latin-700.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
     <link rel="icon" type="image/png" href={faviconSrc} />
     <link rel="apple-touch-icon" href={faviconSrc} />
     <SeoHead title={title} description={pageDescription} canonicalPath={canonicalPath} jsonLd={jsonLd} />
     <slot name="head" />
     <GtmHead />
   </head>
-  <body class="min-h-screen">
+  <body class="min-h-screen" data-service={service} data-city={city}>
+    <SimpleCookieNotice />
     <header class="surface sticky top-0 z-40">
       <nav class="mx-auto flex max-w-screen-xl flex-wrap items-center justify-between p-4" aria-label="Navegação principal">
         <a class="flex items-center space-x-3 rtl:space-x-reverse" href="/">
@@ -98,12 +105,12 @@ const faviconSrc = typeof faviconPng === "string" ? faviconPng : faviconPng.src;
             <span aria-hidden="true" class="inline-flex h-4 w-4">
               <BrandIcon name="whatsapp" class="h-4 w-4" />
             </span>
-            <span>WhatsApp</span>
+            <span class="max-[370px]:sr-only">WhatsApp</span>
           </a>
           <button
             data-collapse-toggle="main-nav-menu"
             type="button"
-            class="inline-flex h-10 w-10 items-center justify-center rounded-lg p-2 text-sm text-gray-700 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-gray-200 md:hidden"
+            class="inline-flex h-10 w-10 items-center justify-center rounded-lg p-2 text-sm text-gray-700 hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-primary-800 md:hidden"
             aria-controls="main-nav-menu"
             aria-expanded="false"
           >
@@ -121,7 +128,7 @@ const faviconSrc = typeof faviconPng === "string" ? faviconPng : faviconPng.src;
                 <li>
                   <a
                     class="block rounded-sm px-3 py-2 hover:bg-gray-100 md:p-0 md:hover:bg-transparent md:hover:underline"
-                    href={link.href}
+                    href={service || !link.href.startsWith("#") ? link.href : "/" + link.href}
                     target={external ? "_blank" : undefined}
                     rel={external ? "noopener noreferrer" : undefined}
                   >
@@ -135,11 +142,11 @@ const faviconSrc = typeof faviconPng === "string" ? faviconPng : faviconPng.src;
       </nav>
     </header>
 
-    <main class="site-main py-8">
+    <main class:list={["site-main", !service && "py-8"]}>
       <slot />
     </main>
 
-    <footer class="mt-12 border-t border-gray-200 bg-gray-50">
+    <footer class="border-t border-gray-200 bg-gray-50">
       <div class="mx-auto w-full max-w-6xl px-4 py-8 lg:py-10">
         <div class="gap-10 md:flex md:justify-between">
           <div class="mb-8 max-w-sm md:mb-0">
@@ -155,9 +162,8 @@ const faviconSrc = typeof faviconPng === "string" ? faviconPng : faviconPng.src;
               />
             </a>
             <p class="mt-4 text-sm leading-6 text-gray-600">{siteConfig.contact.footer_summary}</p>
-            <p class="mt-3 text-xs leading-5 text-gray-500">{siteConfig.contact.trust_certifications}</p>
           </div>
-          <div class="grid grid-cols-2 gap-8 sm:gap-6">
+          <div class="grid gap-8 min-[375px]:grid-cols-2 sm:gap-6">
             {footerColumns.map((column) => (
               <div>
                 <h2 class="mb-5 text-sm font-semibold uppercase tracking-wide text-gray-900">{column.title}</h2>
@@ -216,13 +222,16 @@ const faviconSrc = typeof faviconPng === "string" ? faviconPng : faviconPng.src;
       </div>
     </footer>
 
-    <SimpleCookieNotice />
     <script>
-      import { initAccordions } from "flowbite/lib/esm/components/accordion";
       import { initCollapses } from "flowbite/lib/esm/components/collapse";
 
-      initAccordions();
       initCollapses();
+      const toggle = document.querySelector<HTMLButtonElement>('[aria-controls="main-nav-menu"]');
+      document.getElementById("main-nav-menu")?.addEventListener("click", (event) => {
+        if (event.target instanceof Element && event.target.closest("a") && toggle?.ariaExpanded === "true") {
+          toggle.click();
+        }
+      });
     </script>
     <script>
       import "../lib/contact-events";

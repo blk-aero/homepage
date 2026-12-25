@@ -37,7 +37,8 @@ Set `PLAYWRIGHT_REUSE_SERVER=1` only when intentionally running Playwright again
 - `src/content.config.ts` or active route inventory changes: run `npm run test -- tests/config/current-surface.test.ts`.
 - `src/content/site/global.yaml` or `src/lib/site-config.ts`: run `npm run test:e2e -- tests/e2e/footer-social.spec.ts`.
 - Route/content changes in `src/pages` or `src/content`: run `npm run test:e2e -- tests/e2e/routing.spec.ts`, relevant behavior specs, and `npm run build`.
-- Crawl/render-sensitive homepage changes: run `npm run test:built`. This includes `tests/config/crawlable-built-html.test.ts`, the crawlable built HTML foundation check and the prior-art path for future public templates.
+- Crawl/render-sensitive homepage changes: run `npm run test:built`. This includes `tests/config/crawlable-built-html.test.ts`, the crawlable built HTML foundation check for the homepage, city template, privacy route and unfinished URLs.
+- For the seven rural destinations, include `npm run test:e2e -- tests/e2e/city-contact.spec.ts`. This test intercepts WhatsApp locally. The production check must use the real tag configuration separately.
 - Third-party runtime changes: update `docs/agents/public-runtime-allowlist.json` with the named business purpose, then run `npm run test:built`.
 - CTA/navigation/hero behavior changes: run relevant e2e specs, especially `tests/e2e/conversion-flow.spec.ts`, `tests/e2e/navigation-whatsapp.spec.ts`, and `tests/e2e/home-hero-showcase.spec.ts`.
 - Cookie notice, GTM consent-default, or inline runtime script changes: run `npm run test:e2e -- tests/e2e/runtime-smoke.spec.ts`.

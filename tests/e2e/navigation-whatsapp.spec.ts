@@ -51,10 +51,13 @@ test("mobile menu can be opened to reveal navigation links", async ({ page }) =>
   await openMenu.click();
 
   await expect(menu).toBeVisible();
-  await expect(menu.getByRole("link", { name: /^Soluções$/i })).toHaveAttribute("href", "/solucoes/");
-  await expect(menu.getByRole("link", { name: /^Cidades$/i })).toHaveAttribute("href", "/cidades/");
-  await expect(menu.getByRole("link", { name: /^Blog$/i })).toHaveAttribute("href", "/blog/");
-  await expect(menu.getByRole("link", { name: /^Servicos$/i })).toHaveCount(0);
+  for (const [name, hash] of [["Seu imóvel", "#situacoes"], ["Como funciona", "#processo"], ["Atendimento", "#atendimento"], ["Dúvidas", "#duvidas"]]) {
+    await expect(menu.getByRole("link", { name })).toHaveAttribute("href", hash);
+  }
+  await menu.getByRole("link", { name: "Como funciona" }).click();
+  await expect(menu).toBeHidden();
+  await expect(page.locator("#processo h2")).toBeInViewport();
+  await expect(openMenu).toHaveAttribute("aria-expanded", "false");
 });
 
 test("floating whatsapp action is removed", async ({ page }) => {

@@ -2,7 +2,7 @@
 
 ## Current Surface
 
-This branch is focused on the homepage PRD plus temporary support pages for Soluções, Cidades, Blog, and the homepage detail paths.
+The rural homepage and six reviewed city pages share a template. Keep the privacy policy available. Eight unfinished routes retain their paths with noindex. See the [release checks](deployment-release.md#rural-page-release).
 
 Do not reintroduce generated service, city, blog, case, offer, schema, route, or rollout-control files unless the user explicitly asks for that workflow.
 

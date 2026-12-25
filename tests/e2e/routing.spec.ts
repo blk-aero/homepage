@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { cityPath, ruralCities } from "../../src/lib/rural-cities";
 
 for (const path of ["/sobre"]) {
   test(`${path} route is removed`, async ({ page }) => {
@@ -33,7 +34,9 @@ for (const path of temporaryRoutes) {
     const response = await page.goto(path);
     expect(response?.status()).toBe(200);
 
-    await expect(page.getByRole("heading", { name: "Em Construção" })).toBeVisible();
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex,follow");
+    await expect(page.getByText("Esta página está em construção.")).toBeVisible();
+    await expect(page.getByRole("link", { name: /Conheça o trabalho/ })).toHaveAttribute("href", "/");
     await expect(page.getByTestId("whatsapp-cta")).toHaveCount(0);
   });
 }
@@ -52,32 +55,40 @@ for (const path of [
   });
 }
 
-const homepageClusterRoutes = [
-  { path: "/solucoes/projeto-e-obra/", title: "Projeto e Obra" },
-  { path: "/solucoes/regularizacao-rural/", title: "Regularização Rural" },
-  { path: "/solucoes/regularizacao-urbana/", title: "Regularização Urbana" },
-  { path: "/solucoes/volumetria-e-medicao/", title: "Volumetria e Medição" },
-  {
-    path: "/solucoes/monitoramento-e-inteligencia-geografica/",
-    title: "Monitoramento e Inteligência Geográfica"
-  }
-];
-
-for (const route of homepageClusterRoutes) {
-  test(`homepage exposes release-safe Ver detalhes link for ${route.title}`, async ({ page }) => {
+for (const city of ruralCities) {
+  const path = cityPath(city);
+  test(`the home page links to the full ${city.name} owner page`, async ({ page }) => {
     await page.goto("/");
-
-    const link = page.getByRole("link", { name: new RegExp(`Ver detalhes.*${route.title}`, "i") });
-    await expect(link).toBeVisible();
-    await expect(link).toHaveAttribute("href", route.path);
+    const link = page.locator(`a[href="${path}"]`);
+    await expect(link).toHaveText(new RegExp(city.name));
+    await link.click();
+    expect(new URL(page.url()).pathname).toBe(path);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(city.name);
+    await expect(page.getByRole("link", { name: city.tool })).toHaveAttribute("href", city.source);
+    await expect(page.getByRole("link", { name: "Ver outros municípios" })).toHaveAttribute("href", "/#atendimento");
   });
+
+  for (const hash of ["#venda", "#heranca", ""]) {
+    test(`${path}${hash} preserves query parameters and shows the selected offer`, async ({ page }) => {
+      await page.setViewportSize({ width: 360, height: 740 });
+      const query = "?utm_source=google&utm_medium=cpc&gclid=local-check&wbraid=test-one&gbraid=test-two";
+      const url = path + query + hash;
+      const response = await page.goto(url);
+      expect(response?.status()).toBe(200);
+      const current = new URL(page.url());
+      expect(current.pathname + current.search + current.hash).toBe(url);
+      const heading = hash ? page.locator(hash + " h3") : page.getByRole("heading", { level: 1 });
+      await expect(heading).toBeInViewport();
+      const header = await page.locator("header").boundingBox();
+      const box = await heading.boundingBox();
+      expect(box!.y).toBeGreaterThanOrEqual(header!.y + header!.height - 1);
+      await expect(page.getByTestId("nav-whatsapp-cta")).toBeInViewport();
+    });
+  }
 }
 
-test("top navigation points to temporary hub pages", async ({ page }) => {
-  await page.goto("/");
-
-  const nav = page.getByRole("navigation", { name: "Navegação principal" });
-  await expect(nav.getByRole("link", { name: "Soluções" })).toHaveAttribute("href", "/solucoes/");
-  await expect(nav.getByRole("link", { name: "Cidades" })).toHaveAttribute("href", "/cidades/");
-  await expect(nav.getByRole("link", { name: "Blog" })).toHaveAttribute("href", "/blog/");
+test("navigation on supporting pages returns to working home sections", async ({ page }) => {
+  await page.goto("/politica-de-privacidade/");
+  await page.getByRole("navigation").getByRole("link", { name: "Seu imóvel" }).click();
+  await expect(page.locator("#situacoes h2")).toBeInViewport();
 });

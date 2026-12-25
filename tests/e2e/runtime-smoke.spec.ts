@@ -1,6 +1,10 @@
 import { expect, test } from "@playwright/test";
 
+import { ruralCities, cityPath } from "../../src/lib/rural-cities";
+
 const primaryRoutes = [
+  ...ruralCities.map(cityPath),
+  "/politica-de-privacidade/",
   "/",
   "/solucoes/",
   "/cidades/",
@@ -62,7 +66,7 @@ test("blocked session storage and malformed cookies keep contact working", async
   await page.goto("/?utm_source=google");
 
   const section = page.getByTestId("section-final-cta");
-  await section.getByLabel("Localização do projeto").fill("Bragança Paulista");
+  await section.getByLabel("Município do imóvel").fill("Bragança Paulista");
   const cta = section.getByRole("link", { name: "Falar com especialista" });
   await expect(cta).toHaveAttribute("href", /Bragan%C3%A7a%20Paulista/);
   await cta.evaluate((link) => link.addEventListener("click", (event) => event.preventDefault(), { once: true }));
@@ -81,14 +85,19 @@ test("simple cookie notice is dismissed with OK", async ({ page }) => {
 
   await page.goto("/");
   await page.evaluate(() => {
-    localStorage.removeItem("blk_cookie_notice_v1");
+    localStorage.removeItem("blk_cookie_notice_v2");
     window.dataLayer = [];
   });
   await page.reload();
 
   const notice = page.locator("#cookie-notice");
   await expect(notice).toBeVisible();
-  await expect(notice).toContainText("Utilizamos cookies essenciais e tecnologias semelhantes");
+  await expect(notice).not.toContainText("concorda");
+  const events = () => page.evaluate(() => (Array.isArray(window.dataLayer) ? window.dataLayer : []).map(e => e.event));
+  const before = await events();
+  expect(before.filter(name => name === "gtm.js")).toHaveLength(1);
+  expect(before).not.toContain("whatsapp_click");
+  await expect(notice).toContainText("Usamos cookies desde a abertura da página");
   await expect(notice.getByRole("link", { name: "Política de Privacidade" })).toHaveAttribute(
     "href",
     "/politica-de-privacidade/"
@@ -97,7 +106,8 @@ test("simple cookie notice is dismissed with OK", async ({ page }) => {
   await page.getByRole("button", { name: "OK" }).click();
   await expect(notice).toBeHidden();
 
-  const stored = await page.evaluate(() => localStorage.getItem("blk_cookie_notice_v1"));
+  expect(await events()).toEqual(before);
+  const stored = await page.evaluate(() => localStorage.getItem("blk_cookie_notice_v2"));
   expect(stored).toBe("dismissed");
   expect(pageErrors).toEqual([]);
 });
@@ -135,7 +145,7 @@ test("dismissed simple cookie notice stays hidden on later page loads", async ({
 
   await page.goto("/");
   await page.evaluate(() => {
-    localStorage.setItem("blk_cookie_notice_v1", "dismissed");
+    localStorage.setItem("blk_cookie_notice_v2", "dismissed");
     window.dataLayer = [];
   });
   await page.reload();

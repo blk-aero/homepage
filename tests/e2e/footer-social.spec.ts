@@ -13,15 +13,15 @@ test("footer shows BLK contact and trust details without template social links",
   expect(phoneText).toContain("Olá, quero falar com a BLK.");
   expect(phoneText).not.toContain("CTA:");
   expect(phoneText).not.toContain("orçamento");
-  await expect(footer).toContainText("Categoria A em Aerolevantamento pelo Ministério da Defesa");
+  await expect(footer).not.toContainText("Categoria A em Aerolevantamento pelo Ministério da Defesa");
   const footerLinks = footer
     .getByRole("heading", { name: "Navegação" })
     .locator("xpath=following-sibling::ul[1]")
     .getByRole("link");
-  await expect(footerLinks).toHaveText(["Soluções", "Cidades", "Blog", "Política de Privacidade"]);
-  await expect(footer.getByRole("link", { name: "Soluções" })).toHaveAttribute("href", "/solucoes/");
-  await expect(footer.getByRole("link", { name: "Cidades" })).toHaveAttribute("href", "/cidades/");
-  await expect(footer.getByRole("link", { name: "Blog" })).toHaveAttribute("href", "/blog/");
+  await expect(footerLinks).toHaveText(["Regularização rural", "Cidades atendidas", "Dúvidas", "Política de Privacidade"]);
+  await expect(footer.getByRole("link", { name: "Regularização rural" })).toHaveAttribute("href", "/");
+  await expect(footer.getByRole("link", { name: "Cidades atendidas" })).toHaveAttribute("href", "/#atendimento");
+  await expect(footer.getByRole("link", { name: "Dúvidas" })).toHaveAttribute("href", "/#duvidas");
   await expect(footer.getByRole("link", { name: "Política de Privacidade" })).toHaveAttribute(
     "href",
     "/politica-de-privacidade/"
@@ -36,7 +36,7 @@ test("footer shows BLK contact and trust details without template social links",
   await expect(footer).not.toContainText("Sobre a BLK");
   await expect(footer).not.toContainText("contato@blkaero.com.br");
   await expect(footer).not.toContainText("WhatsApp");
-  await expect(footer).not.toContainText("São José dos Campos");
+  await expect(footer).toContainText("São José dos Campos");
   await expect(footer).not.toContainText("Projeto e Obra");
   await expect(footer).not.toContainText("Regularização Rural");
   await expect(footer).not.toContainText("Regularização Urbana");

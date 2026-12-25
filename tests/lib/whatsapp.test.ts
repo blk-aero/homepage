@@ -94,8 +94,8 @@ describe("whatsapp url", () => {
     const text = textFromUrl(url);
 
     expect(decodeSourceCodedWhatsAppMessage(text)?.id).toBe("default.final-cta.v1");
-    expect(text).toContain("Localização: São José dos Campos.");
-    expect(text).toContain("Objetivo: Regularização Rural.");
+    expect(text).toContain("Município: São José dos Campos.");
+    expect(text).toContain("Situação: Regularização Rural.");
     expect(text).not.toContain("CTA:");
     expect(text).not.toContain("Cluster selecionado");
     expect(text).not.toContain("utm_source");

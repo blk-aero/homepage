@@ -30,6 +30,12 @@ const removedLegacyComponents = [
 
 const activeSurfaceFiles = [
   "src/pages/index.astro",
+  "src/pages/regularizacao-rural/[city].astro",
+  "src/pages/politica-de-privacidade.astro",
+  "src/components/RuralPage.astro",
+  "src/components/ParcelExample.astro",
+  "src/components/UnfinishedPage.astro",
+  "src/lib/rural-cities.ts",
   "src/pages/solucoes/index.astro",
   "src/pages/solucoes/[cluster].astro",
   "src/pages/cidades/index.astro",
@@ -40,7 +46,7 @@ const activeSurfaceFiles = [
 ];
 
 describe("current homepage branch surface", () => {
-  it("keeps only the homepage and temporary support route files", () => {
+  it("keeps the reviewed rural surface, privacy and temporary support routes", () => {
     for (const file of activeSurfaceFiles) {
       expect(existsSync(file), `${file} should exist`).toBe(true);
     }
