@@ -1,71 +1,53 @@
-# BLK Aero - Marketing Operations & Setup Guide
+# BLK website measurement and discovery
 
-This guide details the specifications for conversion payloads, sitemap indexing, and campaign custom reporting configurations.
+## Website contact event
 
----
+The shared website calls `window.dataLayer.push` once for each deliberate WhatsApp link activation. The five placements are `nav`, `home-hero`, `triage-section`, `final-cta` and `footer`. Submit and keyboard activation use the same link as a pointer. An opening click cannot confirm a sent message, the person's identity or the location of their land.
 
-## 1. Offline Conversion Import Payload Schema
+Example of a browser event with no advertising identifiers
 
-All conversion events (`whatsapp_click`, `email_click`, `social_click`) are pushed directly to GTM's `window.dataLayer` in this structure. Final CTA `location` and `objective` values stay in the WhatsApp message only; they are not sent to analytics or ad platforms until a structured lead-capture path exists.
-
-```jsonc
+```json
 {
   "event": "whatsapp_click",
-  "event_timestamp": "2026-06-10T16:15:30.000Z", // Precise conversion date/time (ISO 8601)
-  "gclid": "gclid_value_or_null",                 // Google Click ID (Google Ads conversion matching)
-  "utm_source": "google",
-  "utm_medium": "cpc",
-  "utm_campaign": "search_topography",
-  "utm_term": "drone topography",
-  "utm_content": "ad_version_1",
-  "landing_page": "/cidades/sao-jose-dos-campos/", // Entry URL where session started
-  "page_path": "/solucoes/projeto-e-obra/",        // Page path where click occurred
-  "cta_location": "triage-section",
-  "whatsapp_greeting_id": "google-cpc-home.home-hero.v1"
+  "event_timestamp": "2026-12-25T14:00:00.000Z",
+  "landing_page": "/regularizacao-rural/braganca-paulista/",
+  "previous_page": "",
+  "page_path": "/regularizacao-rural/braganca-paulista/",
+  "service": "regularizacao-rural",
+  "city": "braganca-paulista",
+  "cta_location": "final-cta",
+  "whatsapp_greeting_id": "default.final-cta.v1"
 }
 ```
 
----
+- The controlled city slug identifies the page. Use the GA4 page path to report the destination. Do not infer the visitor's situation from a click. The Ads group records the search hypothesis.
+- A session and a seven-day first-touch cookie may supply campaign tags and a diagnostic click identifier. These do not set the paid conversion window. Keep the query string intact through redirects. Put it before any fragment.
+- Keep free text, the composed message, the WhatsApp URL and any personal data out of the event. Never add `Click URL` or the final link as a parameter. Keep automatic outbound collection disabled on the GA4 stream and shared Google tag. Inspect automatic form and link events after any change.
+- The notice explains measurement at page load. The existing implementation sets `ad_storage`, `analytics_storage`, `ad_user_data` and `ad_personalization` to `granted` before the GTM loader. OK only stores dismissal. This implementation does not document a visitor opt-in.
 
-## 2. Google Search Console (GSC) Sitemap Submission
-To ensure Google crawls and indexes new static city and service pages:
-1. Log in to [Google Search Console](https://search.google.com/search-console).
-2. Register your domain `https://blk.aero` (use DNS verification or HTML file upload).
-3. Go to the **Sitemaps** section under Indexing.
-4. Input the sitemap path: `sitemap-index.xml` and click **Submit**.
-5. Confirm that the status updates to **Success**.
+## Published tags
 
----
+The [recipe](gtm-container-recipe.json) reflects website container `GTM-WL3NKNLP` version 7 on 25 December 2026. It omits administrative identifiers. Save the full original export before any change. Do not reimport this reference over a live workspace or add another Google script to the layout.
 
-## 3. Google Analytics 4 (GA4) Custom Dimensions Setup
-To report on macro user journeys natively in GA4, register the custom event parameters:
-1. Log in to your Google Analytics 4 property admin dashboard.
-2. Navigate to **Admin** -> **Data Display** -> **Custom Definitions**.
-3. Under the **Custom Dimensions** tab, click **Create Custom Dimension**.
-4. Configure the **Landing Page** dimension:
-   - **Dimension Name**: `Landing Page`
-   - **Scope**: `Event`
-   - **Description**: `First page visited in the session`
-   - **Event Parameter**: `landing_page`
-5. Configure the **Previous Page** dimension:
-   - **Dimension Name**: `Previous Page`
-   - **Scope**: `Event`
-   - **Description**: `Same-origin referrer path visited right before converting`
-   - **Event Parameter**: `previous_page`
-6. Click **Save**. Note: These custom dimensions will start populating in reports within 24-48 hours. Use GA4 or GTM's native referrer fields separately if full external referrer reporting is needed.
+| Purpose | Configuration |
+| --- | --- |
+| Google initialization | One Google tag for `G-38GBP0L75Z` on Initialization – All Pages. The shared tag also routes to `AW-16512109726` |
+| Contact conversion | One native Ads tag with conversion linking on and destination `AW-16512109726/G9eTCJylw9QdEJ6Zy8E9`. Use the exact `whatsapp_click` custom event |
+| Analytics | One GA4 `whatsapp_click` per activation. Use `email_click` and `social_click` for supporting diagnostics only |
+| Existing Meta tags | Page view and controlled events. Test the receiver and automatic parameters separately before a Meta campaign |
 
----
+Use only **Tracked WhatsApp contact (click)** for rural Search optimization. Use primary status, One per ad interaction, a 30-day click window, data-driven credit and no monetary value. Select the campaign-specific WhatsApp-only goal. Exclude legacy calls, directions and duplicate GA4 imports. Do not upload a second conversion for the same action.
 
-## 4. Quarterly Freshness Workflow
-Every 90 days, verify the following details on the site:
-*   **Regulatory Standing**: Confirm the Brazilian Ministry of Defense Categoria A registration remains active, and update any references in FAQs if rules change.
-*   **ABNT Standards & Norms**: Check if topographic standards like ABNT NBR 13133 have had any revisions.
-*   **Served Client Proof**: Update the Gray normalized logos list in `src/content/site/global.yaml` with any new approved clients.
+## Verification and reporting
 
----
+1. Run the [site tests](agents/testing.md) with real external collection blocked. Check empty and filled fields, Enter, touch, keyboard, denied storage, malformed stored values and repeat clicks. Each location must point to the same effective business number.
+2. In Tag Assistant, check zero contact tags at page load and one firing per action of each Google event tag. Compare the event number, conversion label and request identifier. A paired transport request can share one trigger. Inspect outgoing hits for a harmless test marker. Keep test traffic separate from campaign results.
+3. Check receipt in GA4 Realtime. Verify Ads auto-tagging, the account link and the campaign-specific goal. Confirm real credited conversions after eligible traffic and reporting delay. Never click a paid ad for testing.
+4. Calculate cost per tracked contact from the full matching Ads cost divided by the selected action's credited conversions by interaction date. Keep fractional credit. Leave cost per contact empty with zero credit. Mark missing, unserved and provisional periods separately. GA4 totals include uncredited traffic and repeat clicks.
+5. A material measurement fault requires a pause and diagnosis. If needed, republish the previous verified GTM version and restore the site through a reviewed Git revert. Recheck the separate shared Google tag settings before allowing measurement of message-bearing URLs.
 
-## 5. Post-Project PR & Backlink Workflow
-Upon completing major projects, execute the following to boost local SEO authority:
-1.  **Anonymized Portfolio Card**: Publish a new portfolio card listing technical deliverables (e.g., "MDT", "BIM 3D", "LEPAC") on the homepage.
-2.  **GBP Update**: Post a project map screenshot and brief description on Google Business Profile, linking back to the relevant solution card (e.g. `/solucoes/projeto-e-obra/`).
-3.  **Backlink Request**: Ask partners or clients if they can link back to `blk.aero` from their project directories or blogs to pass authority.
+## Search and evidence
+
+Keep the [sitemap](https://blk.aero/sitemap-index.xml) registered under the verified domain property. Inspect the six city URLs and homepage for crawl and index status in [Search Console](https://search.google.com/search-console). Keep the eight unfinished URLs crawlable with noindex and outside the sitemap.
+
+Review organic search and the real Business Profile monthly. Compare the same completed periods and document any content changes. Check municipal links, access details and captions before each update. Use only material cleared for publication. Do not publish client names, logos, identifiable surveys, project screenshots or claims without evidence and permission. Keep potential new city or neighborhood pages out of the site until they add useful, distinct local information.
