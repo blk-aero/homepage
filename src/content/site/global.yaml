@@ -1,38 +1,35 @@
 meta:
   brand_name: BLK Aero
   language_code: pt-BR
-  default_description: BLK Aero transforma captura de campo em base geoespacial auditável para decisão técnica.
-  home_title: BLK Aero - Do terreno real à decisão segura e auditável
-  home_description: Mapas, medições, peças técnicas e modelos 3D com rastreabilidade visual para reduzir retrabalho e apoiar decisões técnicas.
+  default_description: Levantamento e documentação técnica para a regularização de imóveis rurais.
+  home_title: Regularização fundiária rural | BLK Aero
+  home_description: Levantamento da área e documentação técnica para apoiar a regularização do seu imóvel rural. Converse com a BLK sobre venda, herança ou fração ideal.
 
 contact:
-  phone_display: "(12) 98806-2737"
   email: contato@blk.aero
-  trust_certifications: Categoria A em Aerolevantamento pelo Ministério da Defesa
-  footer_summary: Do terreno real à decisão segura e auditável.
-  whatsapp:
-    nav_intro: "Olá! Quero falar com um especialista da BLK Aero."
-    footer_intro: "Olá! Quero atendimento da BLK Aero para avaliar um projeto."
+  footer_summary: Levantamento e documentação técnica para imóveis rurais. Base em São José dos Campos, SP.
 
 navigation:
   primary_links:
-    - label: Soluções
-      href: /solucoes/
-    - label: Cidades
-      href: /cidades/
-    - label: Blog
-      href: /blog/
+    - label: Seu imóvel
+      href: "#situacoes"
+    - label: Como funciona
+      href: "#processo"
+    - label: Atendimento
+      href: "#atendimento"
+    - label: Dúvidas
+      href: "#duvidas"
 
 footer:
   link_columns:
     - title: Navegação
       links:
-        - label: Soluções
-          href: /solucoes/
-        - label: Cidades
-          href: /cidades/
-        - label: Blog
-          href: /blog/
+        - label: Regularização rural
+          href: /
+        - label: Cidades atendidas
+          href: /#atendimento
+        - label: Dúvidas
+          href: /#duvidas
         - label: Política de Privacidade
           href: /politica-de-privacidade/
   social_links:

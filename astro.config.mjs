@@ -7,7 +7,9 @@ import tailwindcss from '@tailwindcss/vite';
 // https://astro.build/config
 export default defineConfig({
   site: process.env.SITE_URL ?? 'http://localhost:4321',
-  integrations: [sitemap()],
+  integrations: [sitemap({
+    filter: (url) => !/^\/(?:solucoes|blog|cidades)(?:\/|$)/.test(new URL(url).pathname)
+  })],
   vite: {
     plugins: [tailwindcss()]
   }

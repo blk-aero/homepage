@@ -1,6 +1,6 @@
 ---
 import { Image } from "astro:assets";
-import type { HomepageProofGroup } from "../lib/homepage-content";
+
 import aconvapLogo from "../assets/homepage/proof-logos/aconvap.png";
 import brUtmLogo from "../assets/homepage/proof-logos/br-utm.png";
 import creaSpLogo from "../assets/homepage/proof-logos/crea-sp.png";
@@ -23,7 +23,7 @@ import unicampLogo from "../assets/homepage/proof-logos/unicamp.png";
 import urbamLogo from "../assets/homepage/proof-logos/urbam.png";
 
 type Props = {
-  groups: HomepageProofGroup[];
+  groups: { title: string; items: { name: string; href: string; logo?: string }[] }[];
 };
 
 const { groups } = Astro.props;

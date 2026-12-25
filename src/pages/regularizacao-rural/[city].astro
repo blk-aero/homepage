@@ -1,0 +1,10 @@
+---
+import RuralPage from "../../components/RuralPage.astro";
+import { ruralCities } from "../../lib/rural-cities";
+
+export function getStaticPaths() {
+  return ruralCities.map((city) => ({ params: { city: city.slug }, props: { city } }));
+}
+---
+
+<RuralPage city={Astro.props.city} />

@@ -15,6 +15,7 @@ describe("built public runtime third-party guard", () => {
     expect(builtHtmlFiles.length).toBeGreaterThan(0);
     expect(builtHtmlFiles).toEqual(expect.arrayContaining([
       "dist/index.html",
+      "dist/regularizacao-rural/braganca-paulista/index.html",
       "dist/blog/index.html",
       "dist/cidades/index.html",
       "dist/solucoes/index.html",

@@ -19,7 +19,6 @@ describe("global site config", () => {
       "/sobre",
       "Legal",
       "contato@blkaero.com.br",
-      "São José dos Campos",
       "/servicos/",
       "/cases/",
       "/ofertas/",
@@ -45,15 +44,14 @@ describe("global site config", () => {
     expect(config).toContain("email: contato@blk.aero");
   });
 
-  it("keeps solution-first navigation with privacy policy in the footer", () => {
+  it("links to the rural sections, real base and privacy policy", () => {
     const config = readFileSync("src/content/site/global.yaml", "utf8");
 
-    expect(config).toContain("label: Soluções");
-    expect(config).toContain("href: /solucoes/");
-    expect(config).toContain("label: Cidades");
-    expect(config).toContain("href: /cidades/");
-    expect(config).toContain("label: Blog");
-    expect(config).toContain("href: /blog/");
+    expect(config).toContain("Base em São José dos Campos, SP");
+    for (const id of ["situacoes", "processo", "atendimento", "duvidas"]) {
+      expect(config).toContain(`href: "#${id}"`);
+    }
+    expect(config).not.toMatch(/href: \/(solucoes|blog|cidades)\//);
     expect(config).toContain("label: Política de Privacidade");
     expect(config).toContain("href: /politica-de-privacidade/");
     expect(config).not.toContain("label: Servicos");

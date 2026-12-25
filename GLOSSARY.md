@@ -1,8 +1,30 @@
 # BLK Homepage
 
-This context defines the commercial language for the BLK Aero website. It keeps the homepage, landing pages, and contact paths aligned around auditable geospatial decisions.
+## Active rural offer
 
-## Language
+The homepage and six local pages support owners of rural land. The service is
+**Regularização fundiária rural**. BLK measures the property and compares the
+survey with available documents. A partner handles the legal and registry work.
+Explain the free brief conversation and the case-specific proposal. Keep prices
+and response targets internal. Do not guarantee division, registration or timing.
+
+**Owner situation** means sale or developer negotiation, inheritance or fração
+ideal, or a discrepancy between the property and documents. An unspecified search
+does not reveal an owner's situation.
+
+**WhatsApp contact** means the tracked activation of the WhatsApp link. It cannot
+verify a sent message or identify a unique person. Municipality and situation
+are optional and only prepare the final message.
+
+**Local page** means a reviewed city destination with original advice, a municipal
+source, an illustrative sketch and an access check. The team has one stated base
+in São José dos Campos.
+
+## Earlier catalogue terminology
+
+This section preserves the vocabulary of the previous site for reference.
+The active rural offer above replaces previous homepage and contact rules.
+
 
 **Authority + Triage Homepage**:
 The brand-level entrypoint that builds trust in BLK Aero and routes visitors to the right commercial path.
@@ -333,11 +355,11 @@ A content collection offer page where users submit contact details to GTM and Pi
 _Avoid_: gated form without consent, direct download link
 
 **Simple Cookie Notice**:
-A sitewide privacy notice that tells visitors BLK uses essential cookies and similar technologies, links to the privacy policy, and treats staying on the site, continuing to browse, or clicking OK as agreement to analytics and ad measurement.
+An informational notice that explains measurement at page load. OK dismisses it.
 _Avoid_: consent banner, cookie preference center, accept/reject prompt
 
 **Simple Cookie Notice Copy**:
-The public cookie notice text: "Utilizamos cookies essenciais e tecnologias semelhantes de acordo com a nossa Política de Privacidade e, ao continuar navegando, você concorda com estas condições."
+The notice says “Usamos cookies desde a abertura da página para medir visitas e cliques e avaliar anúncios.” It links to Política de Privacidade.
 _Avoid_: long cookie explanation, accept/reject wording
 
 **Privacy Policy Page**:
@@ -503,11 +525,10 @@ _Avoid_: manual GTM container configuration recipe, direct code edits for GTM ta
 - **Portfólio Section** tags should use lowercase except for established acronyms.
 - A **Searchable Coverage Index** lists all active cities and their neighborhoods, letting users find their location before navigating to a **Service + City Page**.
 - A **Lead Capture Offer** captures client info with GTM and Pipedream only when Consent Mode v2 is granted, serving as a **Researching Visitor Offer**.
-- A **Simple Cookie Notice** should stay visually compact and should not be treated as a **Lead Capture Offer** consent mechanism, but staying on the site, continuing to browse, or clicking OK can grant analytics and ad measurement for site tracking.
+- A **Simple Cookie Notice** explains measurement at page load.
 - A **Simple Cookie Notice** should use the **Simple Cookie Notice Copy** with "Política de Privacidade" as the policy link and "OK" as the only button label.
 - A **Simple Cookie Notice** should link to the **Privacy Policy Page**.
-- A **Simple Cookie Notice** should be dismissed only by clicking OK; continued browsing can indicate agreement without automatically hiding the notice.
-- A **Simple Cookie Notice** means website analytics and ad measurement can begin during the visit rather than waiting for an explicit multi-choice consent step.
+- Click OK to hide the notice. This does not change measurement.
 - The **Privacy Policy Page** should appear as the last item in the footer Navegação group, not in the primary navigation.
 - **First-Touch Attribution** stores campaign data to qualify the **Lightly Qualified WhatsApp Message** even if the visitor views other pages first.
 - **WhatsApp First Contact** is the primary website conversion for analytics and ad measurement; other clicks are supporting engagement signals.

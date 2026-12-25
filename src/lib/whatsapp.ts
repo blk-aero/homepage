@@ -62,7 +62,7 @@ export const sourceCodedWhatsAppGreetings: SourceCodedWhatsAppGreeting[] = [
   {
     id: "default.final-cta.v1",
     touchpoint: "final-cta",
-    visibleText: "Oi, quero falar com a BLK.",
+    visibleText: "Olá! Quero conversar sobre a regularização do meu imóvel rural.",
     marker: "\u200D",
     placement: "prefix"
   },
@@ -151,8 +151,8 @@ export function buildWhatsAppMessage(payload: WhatsAppPayload = {}): string {
   const parts: string[] = [applySourceCodedWhatsAppMarker(greeting)];
 
   if (normalizeTouchpoint(payload.ctaLocation) === "final-cta") {
-    append(parts, "Localização", payload.location);
-    append(parts, "Objetivo", payload.objective);
+    append(parts, "Município", payload.location);
+    append(parts, "Situação", payload.objective);
   }
 
   return parts.join("\n\n");

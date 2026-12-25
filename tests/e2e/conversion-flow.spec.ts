@@ -144,15 +144,15 @@ test("homepage final CTA composer uses shared whatsapp payload behavior", async 
 
   const finalSection = page.getByTestId("section-final-cta");
   const finalHeading = finalSection.getByRole("heading", {
-    name: "Envie localização e objetivo do projeto"
+    name: "Converse com a BLK sobre o seu imóvel"
   });
-  const location = finalSection.getByLabel("Localização do projeto");
-  const objective = finalSection.getByLabel("Objetivo");
+  const location = finalSection.getByLabel("Município do imóvel");
+  const objective = finalSection.getByLabel("Situação do imóvel");
   const finalCta = finalSection.getByRole("link", { name: "Falar com especialista" });
 
   await expect(finalHeading).toBeVisible();
   await expect(finalSection).toContainText(
-    "Com essas duas informações, a BLK já consegue orientar o escopo inicial e indicar o próximo passo pelo WhatsApp."
+    "A conversa inicial é gratuita e serve para preparar uma proposta para o seu caso."
   );
   await expect(location).toHaveAttribute("maxlength", "300");
   await expect(objective).toContainText("Ainda não sei, preciso de orientação");
@@ -160,9 +160,9 @@ test("homepage final CTA composer uses shared whatsapp payload behavior", async 
 
   await expect(objective).toHaveValue("");
   const initialText = whatsappTextFromHref(await finalCta.getAttribute("href"));
-  expect(visibleWhatsAppText(initialText)).toContain("Oi, quero falar com a BLK.");
+  expect(visibleWhatsAppText(initialText)).toContain("Olá! Quero conversar sobre a regularização do meu imóvel rural.");
   expect(initialText).not.toContain("CTA:");
-  expect(initialText).not.toContain("Objetivo:");
+  expect(initialText).not.toContain("Situação:");
   expect(initialText).not.toContain("gclid");
 
   const sectionBox = await finalSection.boundingBox();
@@ -177,7 +177,7 @@ test("homepage final CTA composer uses shared whatsapp payload behavior", async 
   expect(objectiveBox).not.toBeNull();
   if (locationBox && objectiveBox && ctaBox) {
     expect(Math.abs(locationBox.y - objectiveBox.y)).toBeLessThan(12);
-    expect(Math.abs(objectiveBox.y - ctaBox.y)).toBeLessThan(24);
+    expect(ctaBox.y).toBeGreaterThanOrEqual(objectiveBox.y + objectiveBox.height);
   }
 
   const formBackground = await finalSection.locator("form").evaluate((node) => getComputedStyle(node).backgroundColor);
@@ -186,13 +186,13 @@ test("homepage final CTA composer uses shared whatsapp payload behavior", async 
   expect(formBackground).toBe("rgba(0, 0, 0, 0)");
 
   await location.fill("São José dos Campos - https://maps.app.goo.gl/exemplo");
-  await objective.selectOption("Regularização Rural");
+  await objective.selectOption("Herança ou fração ideal");
 
   const text = whatsappTextFromHref(await finalCta.getAttribute("href"));
   expect(text).not.toContain("CTA:");
   expect(text).not.toContain("gclid");
-  expect(text).toContain("Localização: São José dos Campos - https://maps.app.goo.gl/exemplo.");
-  expect(text).toContain("Objetivo: Regularização Rural.");
+  expect(text).toContain("Município: São José dos Campos - https://maps.app.goo.gl/exemplo.");
+  expect(text).toContain("Situação: Herança ou fração ideal.");
 
   await finalCta.dispatchEvent("click");
 
@@ -214,6 +214,81 @@ test("homepage final CTA composer uses shared whatsapp payload behavior", async 
   expect(payload.event_timestamp).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/);
   expect(payload.landing_page).toBe("/");
   expect(payload.previous_page).toBe("");
+});
+
+test("final WhatsApp action opens the current message once per pointer, keyboard or form activation", async ({ page, context }) => {
+  await context.route("https://wa.me/**", (route) => route.fulfill({ body: "WhatsApp" }));
+  await page.goto("/?gclid=abc123");
+  await page.getByRole("button", { name: "OK", exact: true }).click();
+
+  const section = page.getByTestId("section-final-cta");
+  const location = section.getByLabel("Município do imóvel");
+  const objective = section.getByLabel("Situação do imóvel");
+  const cta = section.getByRole("link", { name: "Falar com especialista" });
+  const events = () => page.evaluate(() => (Array.isArray(window.dataLayer) ? window.dataLayer : [])
+    .filter((event) => event.event === "whatsapp_click"));
+
+  expect(await events()).toHaveLength(0);
+
+  const activations = [
+    { activate: () => cta.click(), place: "" },
+    { activate: () => location.press("Enter"), place: "" },
+    { activate: () => cta.press("Enter"), place: "Sítio em Bragança Paulista" },
+    { activate: () => location.press("Enter"), place: "Chácara em Bragança Paulista" }
+  ];
+  for (const [index, { activate, place }] of activations.entries()) {
+    if (place) {
+      await location.fill(place);
+      await objective.selectOption("Herança ou fração ideal");
+    }
+
+    const [popup] = await Promise.all([page.waitForEvent("popup"), activate()]);
+    await popup.waitForLoadState();
+    expect(new URL(popup.url()).origin).toBe("https://wa.me");
+    expect(visibleWhatsAppText(whatsappTextFromHref(popup.url()))).toBe(
+      place ? `Olá! Quero conversar sobre a regularização do meu imóvel rural.\n\nMunicípio: ${place}.\n\nSituação: Herança ou fração ideal.` : "Olá! Quero conversar sobre a regularização do meu imóvel rural."
+    );
+    await popup.close();
+
+    const tracked = await events();
+    expect(tracked).toHaveLength(index + 1);
+    expect(tracked[index]).toMatchObject({ cta_location: "final-cta", gclid: "abc123" });
+    expect(JSON.stringify(tracked[index])).not.toMatch(/Município|Bragança|Herança ou fração ideal|wa\.me/i);
+    expect(page.url()).toContain("/?gclid=abc123");
+  }
+});
+
+test("the final CTA has a direct WhatsApp fallback without JavaScript", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  try {
+    await context.route("https://wa.me/**", (route) => route.fulfill({ body: "WhatsApp" }));
+    const page = await context.newPage();
+    await page.goto("/");
+    const cta = page.getByTestId("section-final-cta").getByRole("link", { name: "Falar com especialista" });
+    const [popup] = await Promise.all([page.waitForEvent("popup"), cta.click()]);
+    await popup.waitForLoadState();
+    expect(new URL(popup.url()).origin).toBe("https://wa.me");
+    expect(visibleWhatsAppText(whatsappTextFromHref(popup.url()))).toBe("Olá! Quero conversar sobre a regularização do meu imóvel rural.");
+  } finally {
+    await context.close();
+  }
+});
+
+test("a throwing analytics queue does not block form activation", async ({ page, context }) => {
+  await context.route("https://wa.me/**", (route) => route.fulfill({ body: "WhatsApp" }));
+  await page.goto("/");
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.evaluate(() => {
+    window.dataLayer = { push: () => { throw new Error("Tracking unavailable"); } };
+  });
+
+  const location = page.getByTestId("section-final-cta").getByLabel("Município do imóvel");
+  await location.fill("Bragança Paulista");
+  const [popup] = await Promise.all([page.waitForEvent("popup"), location.press("Enter")]);
+  await popup.waitForLoadState();
+  expect(whatsappTextFromHref(popup.url())).toContain("Município: Bragança Paulista.");
+  expect(errors).toEqual([]);
 });
 
 test("footer email click pushes supporting contact analytics", async ({ page }) => {

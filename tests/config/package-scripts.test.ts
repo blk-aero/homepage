@@ -7,22 +7,24 @@ describe("project scripts", () => {
     expect(pkg.scripts).toMatchObject({
       dev: "astro dev",
       build: "astro build",
+      "build:verify": "astro build",
       preview: "astro preview",
       test: "vitest run --exclude tests/config/crawlable-built-html.test.ts --exclude tests/config/public-runtime-guard.test.ts",
-      "test:built": "npm run build && vitest run tests/config/crawlable-built-html.test.ts tests/config/public-runtime-guard.test.ts tests/config/public-runtime-source-guard.test.ts tests/config/deployment-release.test.ts",
+      "test:built": "npm run build:verify && vitest run tests/config/crawlable-built-html.test.ts tests/config/public-runtime-guard.test.ts tests/config/public-runtime-source-guard.test.ts tests/config/deployment-release.test.ts",
       "test:e2e": "playwright test"
     });
   });
 
   it("runs Playwright against the built preview server", () => {
     const config = readFileSync("playwright.config.ts", "utf8");
-    expect(config).toContain("npm run build && npm run preview -- --host 127.0.0.1 --port 4321");
+    expect(config).toContain("npm run build:verify && npm run preview -- --host 127.0.0.1 --port 4321 --ignore-lock");
     expect(config).toContain("reuseExistingServer: process.env.PLAYWRIGHT_REUSE_SERVER === \"1\"");
   });
 
-  it("keeps hero image IDs type-checked instead of casting lookups", () => {
+  it("uses a single static local image with a responsive source set", () => {
     const hero = readFileSync("src/components/HomeHeroShowcase.astro", "utf8");
-    expect(hero).toContain("type HeroImageId = keyof typeof heroImages;");
-    expect(hero).not.toContain("as keyof typeof heroImages");
+    expect(hero).toContain("blk-hero-e-regularizacao-rural.webp");
+    expect(hero).toContain("widths={");
+    expect(hero).not.toMatch(/setInterval|carousel|<script/i);
   });
 });

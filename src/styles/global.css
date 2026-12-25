@@ -64,10 +64,16 @@
 
 :root {
   color-scheme: light;
+  scroll-padding-top: 5.5rem;
+}
+
+:focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 4px;
 }
 
 body {
-  @apply bg-gray-50 font-body text-gray-900;
+  @apply bg-white font-body text-gray-900;
 }
 
 .site-main {

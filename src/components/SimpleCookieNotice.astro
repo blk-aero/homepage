@@ -1,52 +1,29 @@
----
----
-
 <div
   id="cookie-notice"
-  class="fixed bottom-0 left-0 right-0 z-50 px-4 py-4"
+  class="border-b border-gray-200 bg-gray-50 px-4"
   role="region"
   aria-label="Aviso de cookies"
-  hidden
 >
-  <div class="surface mx-auto flex max-w-screen-xl flex-col gap-3 rounded-lg p-4 text-gray-700 shadow-lg sm:flex-row sm:items-center sm:justify-between" role="alert">
-    <p class="text-sm leading-6">
-      Utilizamos cookies essenciais e tecnologias semelhantes de acordo com a nossa
-      <a class="font-semibold text-primary-700 underline underline-offset-4 hover:text-primary-800" href="/politica-de-privacidade/">Política de Privacidade</a>
-      e, ao continuar navegando, você concorda com estas condições.
+  <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 py-2 text-gray-700">
+    <p class="text-sm leading-5">
+      Usamos cookies desde a abertura da página para medir visitas e cliques e avaliar anúncios.{" "}
+      <a class="font-bold text-primary-800 underline underline-offset-4" href="/politica-de-privacidade/">Política de Privacidade</a>
     </p>
-    <button id="cookie-notice-ok" class="btn-primary inline-flex min-w-24 justify-center rounded-lg px-5 py-2.5 text-sm font-semibold focus:outline-none focus:ring-4 focus:ring-primary-200">
-      OK
-    </button>
+    <button id="cookie-notice-ok" type="button" class="rounded-lg border border-gray-400 px-4 py-2 text-sm font-bold hover:bg-white">OK</button>
   </div>
 </div>
 
-<script>
-  const storageKey = "blk_cookie_notice_v1";
-  const notice = document.getElementById("cookie-notice");
-  const ok = document.getElementById("cookie-notice-ok");
-
-  function noticeDismissed() {
+<script is:inline>
+  // Dismissal only affects this notice. Leave it visible when storage is blocked.
+  (() => {
+    const notice = document.getElementById("cookie-notice");
+    const key = "blk_cookie_notice_v2";
     try {
-      return localStorage.getItem(storageKey) === "dismissed";
-    } catch {
-      return false;
-    }
-  }
-
-  function rememberDismissal() {
-    try {
-      localStorage.setItem(storageKey, "dismissed");
-    } catch {
-      return;
-    }
-  }
-
-  if (!noticeDismissed() && notice) {
-    notice.hidden = false;
-  }
-
-  ok?.addEventListener("click", () => {
-    rememberDismissal();
-    if (notice) notice.hidden = true;
-  });
+      notice.hidden = localStorage.getItem(key) === "dismissed";
+    } catch {}
+    document.getElementById("cookie-notice-ok").addEventListener("click", () => {
+      notice.hidden = true;
+      try { localStorage.setItem(key, "dismissed"); } catch {}
+    });
+  })();
 </script>

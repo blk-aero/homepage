@@ -26,6 +26,6 @@
 
 1. Open `/robots.txt` and confirm sitemap URL exists.
 2. Open `/sitemap-index.xml` and confirm pages are listed.
-3. Validate key pages (`/`, `/solucoes`, `/cidades`, `/blog`, `/solucoes/projeto-e-obra`).
+3. Follow the [rural page release checks](docs/agents/deployment-release.md#rural-page-release) on the live site.
 4. Run GTM preview for the configured GTM container.
 5. Run PageSpeed on mobile and desktop for primary landing pages.
