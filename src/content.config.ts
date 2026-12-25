@@ -29,7 +29,6 @@ const site = defineCollection({
       home_description: z.string()
     }),
     contact: z.object({
-      phone_display: z.string(),
       email: z.string().email(),
       trust_certifications: z.string(),
       footer_summary: z.string(),

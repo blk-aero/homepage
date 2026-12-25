@@ -216,6 +216,81 @@ test("homepage final CTA composer uses shared whatsapp payload behavior", async 
   expect(payload.previous_page).toBe("");
 });
 
+test("final WhatsApp action opens the current message once per pointer, keyboard or form activation", async ({ page, context }) => {
+  await context.route("https://wa.me/**", (route) => route.fulfill({ body: "WhatsApp" }));
+  await page.goto("/?gclid=abc123");
+  await page.getByRole("button", { name: "OK", exact: true }).click();
+
+  const section = page.getByTestId("section-final-cta");
+  const location = section.getByLabel("Localização do projeto");
+  const objective = section.getByLabel("Objetivo");
+  const cta = section.getByRole("link", { name: "Falar com especialista" });
+  const events = () => page.evaluate(() => (Array.isArray(window.dataLayer) ? window.dataLayer : [])
+    .filter((event) => event.event === "whatsapp_click"));
+
+  expect(await events()).toHaveLength(0);
+
+  const activations = [
+    { activate: () => cta.click(), place: "" },
+    { activate: () => location.press("Enter"), place: "" },
+    { activate: () => cta.press("Enter"), place: "Sítio em Bragança Paulista" },
+    { activate: () => location.press("Enter"), place: "Chácara em Bragança Paulista" }
+  ];
+  for (const [index, { activate, place }] of activations.entries()) {
+    if (place) {
+      await location.fill(place);
+      await objective.selectOption("Regularização Rural");
+    }
+
+    const [popup] = await Promise.all([page.waitForEvent("popup"), activate()]);
+    await popup.waitForLoadState();
+    expect(new URL(popup.url()).origin).toBe("https://wa.me");
+    expect(visibleWhatsAppText(whatsappTextFromHref(popup.url()))).toBe(
+      place ? `Oi, quero falar com a BLK.\n\nLocalização: ${place}.\n\nObjetivo: Regularização Rural.` : "Oi, quero falar com a BLK."
+    );
+    await popup.close();
+
+    const tracked = await events();
+    expect(tracked).toHaveLength(index + 1);
+    expect(tracked[index]).toMatchObject({ cta_location: "final-cta", gclid: "abc123" });
+    expect(JSON.stringify(tracked[index])).not.toMatch(/Localização|Bragança|Regularização Rural|wa\.me/i);
+    expect(page.url()).toContain("/?gclid=abc123");
+  }
+});
+
+test("the final CTA has a direct WhatsApp fallback without JavaScript", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  try {
+    await context.route("https://wa.me/**", (route) => route.fulfill({ body: "WhatsApp" }));
+    const page = await context.newPage();
+    await page.goto("/");
+    const cta = page.getByTestId("section-final-cta").getByRole("link", { name: "Falar com especialista" });
+    const [popup] = await Promise.all([page.waitForEvent("popup"), cta.click()]);
+    await popup.waitForLoadState();
+    expect(new URL(popup.url()).origin).toBe("https://wa.me");
+    expect(visibleWhatsAppText(whatsappTextFromHref(popup.url()))).toBe("Oi, quero falar com a BLK.");
+  } finally {
+    await context.close();
+  }
+});
+
+test("a throwing analytics queue does not block form activation", async ({ page, context }) => {
+  await context.route("https://wa.me/**", (route) => route.fulfill({ body: "WhatsApp" }));
+  await page.goto("/");
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.evaluate(() => {
+    window.dataLayer = { push: () => { throw new Error("Tracking unavailable"); } };
+  });
+
+  const location = page.getByTestId("section-final-cta").getByLabel("Localização do projeto");
+  await location.fill("Bragança Paulista");
+  const [popup] = await Promise.all([page.waitForEvent("popup"), location.press("Enter")]);
+  await popup.waitForLoadState();
+  expect(whatsappTextFromHref(popup.url())).toContain("Localização: Bragança Paulista.");
+  expect(errors).toEqual([]);
+});
+
 test("footer email click pushes supporting contact analytics", async ({ page }) => {
   await page.goto("/?utm_source=google&gclid=abc123");
 

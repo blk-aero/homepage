@@ -28,6 +28,25 @@ export function parseAttributionParams(search: string): Attribution {
   return result;
 }
 
+export function parseStoredAttribution(raw: string | null): Attribution {
+  if (!raw) return {};
+
+  try {
+    const stored: unknown = JSON.parse(raw);
+    if (!stored || typeof stored !== "object" || Array.isArray(stored)) return {};
+
+    const values = stored as Record<string, unknown>;
+    const result: Attribution = {};
+    for (const key of ATTRIBUTION_KEYS) {
+      const value = values[key];
+      if (typeof value === "string" && value) result[key] = value;
+    }
+    return result;
+  } catch {
+    return {};
+  }
+}
+
 export function mergeFirstTouchAttribution(
   stored: Attribution = {},
   current: Attribution = {}

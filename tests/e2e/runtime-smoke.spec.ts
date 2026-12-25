@@ -22,6 +22,57 @@ for (const route of primaryRoutes) {
   });
 }
 
+for (const stored of ["null", "[1]", '"scalar"', "{", '{"utm_source":7,"event":"other"}']) {
+  test(`invalid session attribution ${stored} falls back to the first-touch cookie`, async ({ page, context }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.addInitScript((value) => sessionStorage.setItem("blk_attribution_v1", value), stored);
+    await context.addCookies([{
+      name: "blk_cookie_attribution_v1",
+      value: encodeURIComponent(JSON.stringify({ utm_source: "google", gclid: "first-click" })),
+      domain: "127.0.0.1",
+      path: "/"
+    }]);
+    await page.goto("/?utm_source=linkedin&utm_medium=social");
+
+    const cta = page.getByTestId("nav-whatsapp-cta");
+    await cta.evaluate((link) => link.addEventListener("click", (event) => event.preventDefault(), { once: true }));
+    await cta.dispatchEvent("click");
+    const tracked = await page.evaluate(() => (Array.isArray(window.dataLayer) ? window.dataLayer : [])
+      .find((event) => event.event === "whatsapp_click"));
+    expect(tracked).toMatchObject({ utm_source: "google", utm_medium: "social", gclid: "first-click" });
+    expect(tracked).not.toHaveProperty("0");
+    expect(errors).toEqual([]);
+  });
+}
+
+test("blocked session storage and malformed cookies keep contact working", async ({ page, context }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.addInitScript(() => {
+    const blocked = () => { throw new DOMException("Blocked storage", "SecurityError"); };
+    Object.defineProperty(window, "sessionStorage", { get: blocked });
+  });
+  await context.addCookies(["blk_cookie_attribution_v1", "blk_cookie_landing_page_v1"].map((name) => ({
+    name,
+    value: "%E0%A4%A",
+    domain: "127.0.0.1",
+    path: "/"
+  })));
+  await page.goto("/?utm_source=google");
+
+  const section = page.getByTestId("section-final-cta");
+  await section.getByLabel("Localização do projeto").fill("Bragança Paulista");
+  const cta = section.getByRole("link", { name: "Falar com especialista" });
+  await expect(cta).toHaveAttribute("href", /Bragan%C3%A7a%20Paulista/);
+  await cta.evaluate((link) => link.addEventListener("click", (event) => event.preventDefault(), { once: true }));
+  await cta.dispatchEvent("click");
+  const tracked = await page.evaluate(() => (Array.isArray(window.dataLayer) ? window.dataLayer : [])
+    .find((event) => event.event === "whatsapp_click"));
+  expect(tracked).toMatchObject({ cta_location: "final-cta", landing_page: "/", utm_source: "google" });
+  expect(errors).toEqual([]);
+});
+
 test("simple cookie notice is dismissed with OK", async ({ page }) => {
   const pageErrors: string[] = [];
   page.on("pageerror", (error) => {
