@@ -13,8 +13,10 @@
 Playwright builds the static site and starts the preview server automatically from `playwright.config.ts` with:
 
 ```bash
-npm run build && npm run preview -- --host 127.0.0.1 --port 4321
+npm run build:verify && npm run preview -- --host 127.0.0.1 --port 4321 --ignore-lock
 ```
+
+`build:verify` runs Astro without the production IndexNow hook. Playwright keeps Astro in the foreground and blocks external requests during local tests. Verify real tag delivery separately with Tag Assistant.
 
 `npm run check:links` expects a running local site at `http://127.0.0.1:4321`.
 
