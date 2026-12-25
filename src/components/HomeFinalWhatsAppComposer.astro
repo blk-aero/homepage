@@ -1,75 +1,53 @@
 ---
-import BrandIcon from "./BrandIcon.astro";
+import WhatsAppCTA from "./WhatsAppCTA.astro";
 import { getWhatsAppNumber } from "../lib/contact";
-import { buildWhatsAppUrl } from "../lib/whatsapp";
+import type { finalContact } from "../lib/homepage-content";
 
 type Props = {
-  content: {
-    title: string;
-    supportCopy: string;
-    location: {
-      label: string;
-      placeholder: string;
-      maxLength: number;
-    };
-    objectives: string[];
-  };
+  content: typeof finalContact;
   primaryCtaLabel: string;
 };
 
 const { content, primaryCtaLabel } = Astro.props as Props;
 const number = getWhatsAppNumber();
-const href = buildWhatsAppUrl(number, { ctaLocation: "final-cta" });
+const field = "block w-full rounded-base border border-gray-500 bg-neutral-primary p-3 text-base text-heading focus:border-primary-800 focus:ring-2 focus:ring-primary-800";
 ---
 
 <section
   data-testid="section-final-cta"
   id="contato"
-  class="full-bleed border-y border-primary-100 bg-primary-50 px-4 py-12 md:py-14"
+  class="full-bleed border-t border-primary-100 bg-primary-50 px-4 py-10 lg:py-14"
 >
-  <div class="mx-auto grid max-w-6xl gap-6 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
-    <div>
-      <h2 class="text-3xl font-semibold leading-tight text-gray-950 md:text-4xl">{content.title}</h2>
-      <p class="mt-4 text-base leading-7 text-gray-700">{content.supportCopy}</p>
+  <div class="mx-auto grid max-w-6xl gap-6 lg:grid-cols-5 lg:items-center lg:gap-12">
+    <div class="lg:col-span-2">
+      <h2 class="text-balance text-2xl font-bold leading-tight text-heading sm:text-3xl lg:text-4xl">{content.title}</h2>
+      <p class="mt-4 max-w-prose leading-7 text-body">{content.supportCopy}</p>
     </div>
     <form
-      class="grid gap-3 sm:grid-cols-2"
+      class="grid min-w-0 items-end gap-4 sm:grid-cols-5 lg:col-span-3"
       data-final-whatsapp-form
       data-whatsapp-number={number}
       data-cta-location="final-cta"
     >
-      <label class="text-sm font-semibold text-gray-800">
-        <span>{content.location.label}</span>
+      <label class="min-w-0 sm:col-span-2">
+        <span class="mb-2 block text-sm font-bold text-heading">{content.location.label}</span>
         <input
-          class="mt-2 w-full min-w-0 rounded-lg border border-gray-400 bg-white px-3 py-3 text-sm font-normal text-gray-900 placeholder:text-gray-500 focus:border-primary-600 focus-visible:ring-2 focus-visible:ring-primary-800"
+          type="text"
+          class:list={[field, "placeholder:text-body"]}
           maxlength={content.location.maxLength}
           placeholder={content.location.placeholder}
         />
       </label>
-      <label class="text-sm font-semibold text-gray-800">
-        <span>Situação do imóvel (opcional)</span>
-        <select
-          class="mt-2 w-full min-w-0 rounded-lg border border-gray-400 bg-white px-3 py-3 text-sm font-normal text-gray-900 focus:border-primary-600 focus-visible:ring-2 focus-visible:ring-primary-800"
-        >
+      <label class="min-w-0 sm:col-span-3">
+        <span class="mb-2 block text-sm font-bold text-heading">Situação do imóvel (opcional)</span>
+        <select class:list={[field, "pe-10"]}>
           <option value="" selected>Selecione uma situação</option>
-          {content.objectives.map((objective) => (
-            <option value={objective}>{objective}</option>
+          {content.objectives.map(({ label, value }) => (
+            <option value={value}>{label}</option>
           ))}
         </select>
       </label>
-      <a
-        class="btn-primary inline-flex items-center justify-center gap-2 rounded-lg px-5 py-3 text-base font-bold sm:col-span-2 sm:justify-self-start"
-        href={href}
-        target="_blank"
-        rel="noopener noreferrer"
-        data-whatsapp-link
-        data-cta-location="final-cta"
-        data-whatsapp-number={number}
-        data-final-whatsapp-submit
-      >
-        <BrandIcon name="whatsapp" class="h-4 w-4" />
-        <span>{primaryCtaLabel}</span>
-      </a>
+      <WhatsAppCTA ctaLocation="final-cta" label={primaryCtaLabel} className="sm:col-span-full sm:justify-self-start" />
     </form>
   </div>
 </section>

@@ -17,8 +17,8 @@ const fill = ["sale", "register", "use"].includes(diagram);
 const labels = city?.comparison ?? ["Perímetro medido", "Divisa no documento"];
 ---
 
-<figure class="overflow-hidden rounded-xl border border-gray-200 bg-white">
-  <svg class="w-full bg-gray-50" viewBox="0 0 360 214" aria-hidden="true" fill="none">
+<figure class="overflow-hidden rounded-base border border-default bg-neutral-primary">
+  <svg class="w-full bg-neutral-secondary-soft" viewBox="0 0 360 214" aria-hidden="true" fill="none">
     <defs>
       <pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse">
         <path d="M18 0H0V18" stroke="#d8dee2" stroke-width="0.8" />
@@ -38,7 +38,7 @@ const labels = city?.comparison ?? ["Perímetro medido", "Divisa no documento"];
       <circle cx={diagram === "road" ? 203 : 140} cy={diagram === "road" ? 147 : 113} r="5" fill="white" stroke="#92400e" stroke-width="3" />
     )}
   </svg>
-  <figcaption class="space-y-3 border-t border-gray-200 px-5 py-4 text-sm leading-5 text-gray-700">
+  <figcaption class="space-y-3 border-t border-default p-4 text-sm leading-5 text-body">
     <div class="flex flex-wrap gap-x-5 gap-y-1 font-bold">
       <span class="flex items-center gap-2"><span class="w-6 border-t-[3px] border-primary-800"></span>{labels[0]}</span>
       <span class="flex items-center gap-2"><span class="w-6 border-t-[3px] border-dashed border-amber-800"></span>{labels[1]}</span>

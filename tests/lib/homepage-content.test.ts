@@ -5,7 +5,7 @@ import { ruralCities, cityPath } from "../../src/lib/rural-cities";
 describe("rural regularization content", () => {
   it("supports owner situations without promising a division, a price or a time", () => {
     expect(situations.map(item => item.id)).toEqual(["venda", "heranca", "divergencia"]);
-    expect(finalContact.objectives).toEqual([...situations.map(item => item.title), "Ainda não sei, preciso de orientação"]);
+    expect(finalContact.objectives.map(item => item.value)).toEqual([...situations.map(item => item.title), "Ainda não sei, preciso de orientação"]);
     expect(questions).toHaveLength(6);
     expect(technicalWork).toHaveLength(3);
     expect(processSteps).toHaveLength(4);

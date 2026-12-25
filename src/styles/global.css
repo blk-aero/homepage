@@ -67,9 +67,11 @@
   scroll-padding-top: 5.5rem;
 }
 
-:focus-visible {
-  outline: 3px solid #1d4ed8;
-  outline-offset: 4px;
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--color-primary-800);
+    outline-offset: 4px;
+  }
 }
 
 body {

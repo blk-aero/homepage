@@ -3,7 +3,7 @@ import { Image } from "astro:assets";
 import ruralSurvey from "../assets/homepage/hero/blk-hero-e-regularizacao-rural.webp";
 ---
 
-<figure class="relative overflow-hidden rounded-2xl border border-gray-200 bg-gray-50">
+<figure class="w-full max-w-xl justify-self-center md:justify-self-end">
   <Image
     src={ruralSurvey}
     alt="Perímetro de um imóvel rural sobre curvas de nível, com pontos de medição nas divisas"
@@ -12,14 +12,13 @@ import ruralSurvey from "../assets/homepage/hero/blk-hero-e-regularizacao-rural.
     fit="cover"
     quality={68}
     widths={[360, 540, 720, 800, 1024]}
-    sizes="(min-width: 1184px) 540px, (min-width: 900px) 46vw, calc(100vw - 2rem)"
-    class="aspect-[1.45] h-auto w-full object-cover min-[900px]:aspect-[1.16]"
+    sizes="(min-width: 1184px) 540px, (min-width: 768px) calc(50vw - 2rem), (min-width: 608px) 576px, calc(100vw - 2rem)"
+    class="aspect-3/2 h-auto w-full rounded-base border border-default object-cover md:aspect-auto lg:aspect-5/4"
     loading="eager"
     fetchpriority="high"
     decoding="async"
   />
-  <figcaption class="flex items-center gap-3 border-t border-gray-200 bg-white px-4 py-3 text-sm text-gray-700">
-    <span class="h-2.5 w-2.5 shrink-0 rounded-sm border-2 border-primary-700" aria-hidden="true"></span>
+  <figcaption class="mt-2 text-center text-sm text-body">
     Ilustração de levantamento rural com divisas e relevo.
   </figcaption>
 </figure>
