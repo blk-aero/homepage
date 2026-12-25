@@ -79,7 +79,7 @@ local helpers in `global.css`.
 
 Use Flowbite for:
 
-- Accordion behavior, such as homepage FAQ.
+- Accordion behavior when needed. The rural FAQ uses native disclosure controls.
 - Collapse behavior, such as mobile navigation.
 - Carousel behavior when a carousel is genuinely needed.
 - Standard form, button, nav, and card class patterns when they match the local
@@ -362,7 +362,7 @@ Rules:
 Input/select baseline:
 
 ```html
-class="mt-2 w-full rounded-lg border border-primary-200 bg-white px-3 py-3 text-sm font-normal text-gray-900 placeholder:text-gray-500 focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-100"
+class="block w-full rounded-base border border-gray-500 bg-neutral-primary p-3 text-base text-heading focus:border-primary-800 focus:ring-2 focus:ring-primary-800"
 ```
 
 Rules:
@@ -374,11 +374,12 @@ Rules:
 
 ### Accordions
 
-Use Flowbite accordion behavior for FAQ. Presentation should stay minimal:
+Use the Flowbite flush accordion layout for FAQs. Use native `details` and
+`summary` on the rural pages so answers open without JavaScript.
 
 - Container: border-top and per-item bottom border.
-- Button: full-width text-left, `py-5`, `text-base font-semibold`.
-- Body: short paragraph, `text-sm leading-6 text-gray-700`.
+- Summary: full-width, left aligned, with a chevron that turns when open.
+- Body: short paragraph, `leading-7 text-body`.
 
 Do not use heavy boxed accordion cards unless the page context requires it.
 
@@ -420,6 +421,10 @@ to completed pages for the six reviewed municipalities. Put the local question,
 municipal source, access instructions and labelled diagram on each local page.
 Explain that the team travels from São José dos Campos. Confirm individual access.
 
+Keep the header, content and footer on the same `max-w-6xl` grid. Use light
+neutral surfaces for the service steps. Keep BLK green for actions, links,
+focus and the selected situation. Use Flowbite's default theme unchanged.
+
 1. Use one static, responsive rural illustration and a caption. Keep the offer
    and WhatsApp action before the illustration on a small screen.
 2. Keep `#venda`, `#heranca` and document discrepancies as three visible
@@ -431,7 +436,8 @@ Explain that the team travels from São José dos Campos. Confirm individual acc
    disclosure controls for the FAQs.
 5. Preserve the nav, hero, situations, composer and footer WhatsApp positions.
    Both municipality and situation are optional. Only the final link includes
-   those entries in the message. Do not forward the message to analytics.
+   those entries in the message. Keep short option labels separate from
+   the full WhatsApp values. Do not forward the message to analytics.
 
 The other recipes below apply to future work only. The six reviewed pages
 use the [release guide](docs/agents/deployment-release.md#rural-page-release).

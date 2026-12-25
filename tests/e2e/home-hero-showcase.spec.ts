@@ -30,6 +30,14 @@ for (const path of ["/", ...ruralCities.map(cityPath)]) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth), path + " at " + width).toBeLessThanOrEqual(width);
       const header = await page.locator("header").boundingBox();
       expect(header!.height).toBeLessThan(88);
+      const logo = await page.locator("header img").boundingBox();
+      const heading = await hero.getByRole("heading", { level: 1 }).boundingBox();
+      const footer = await page.locator("footer img").boundingBox();
+      expect(logo!.x).toBeCloseTo(heading!.x);
+      expect(footer!.x).toBeCloseTo(heading!.x);
+      const action = await hero.getByRole("link", { name: "Falar com especialista" }).boundingBox();
+      expect(action!.height).toBeGreaterThanOrEqual(44);
+      expect(action!.y + action!.height).toBeLessThanOrEqual(800);
     }
   });
 }

@@ -4,6 +4,7 @@ export const situations = [
   {
     id: "venda",
     title: "Venda ou negociação com loteador",
+    optionLabel: "Venda ou acordo com loteador",
     copy: "O comprador quer a área toda ou só uma parte? Comparamos a área em negociação com o levantamento e os documentos do imóvel para esclarecer o que está incluído."
   },
   {
@@ -14,6 +15,7 @@ export const situations = [
   {
     id: "divergencia",
     title: "Diferenças entre a área e os documentos",
+    optionLabel: "Área diferente do documento",
     copy: "A cerca, a planta e a matrícula indicam limites diferentes? Localizamos as divergências para definir o que precisa de conferência em campo."
   }
 ];
@@ -57,5 +59,8 @@ export const finalContact = {
     placeholder: "Ex.: Bragança Paulista, SP",
     maxLength: 300
   },
-  objectives: [...situations.map(({ title }) => title), "Ainda não sei, preciso de orientação"]
+  objectives: [
+    ...situations.map(({ title, optionLabel }) => ({ label: optionLabel ?? title, value: title })),
+    { label: "Preciso de orientação", value: "Ainda não sei, preciso de orientação" }
+  ]
 };

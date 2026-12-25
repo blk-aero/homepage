@@ -155,7 +155,7 @@ test("homepage final CTA composer uses shared whatsapp payload behavior", async 
     "A conversa inicial é gratuita e serve para preparar uma proposta para o seu caso."
   );
   await expect(location).toHaveAttribute("maxlength", "300");
-  await expect(objective).toContainText("Ainda não sei, preciso de orientação");
+  await expect(objective.getByRole("option", { name: "Preciso de orientação" })).toHaveAttribute("value", "Ainda não sei, preciso de orientação");
   await expect(finalCta).toBeVisible();
 
   await expect(objective).toHaveValue("");
@@ -185,6 +185,8 @@ test("homepage final CTA composer uses shared whatsapp payload behavior", async 
   expect(sectionBackground).not.toBe("rgb(255, 255, 255)");
   expect(formBackground).toBe("rgba(0, 0, 0, 0)");
 
+  await objective.selectOption({ label: "Venda ou acordo com loteador" });
+  expect(whatsappTextFromHref(await finalCta.getAttribute("href"))).toContain("Situação: Venda ou negociação com loteador.");
   await location.fill("São José dos Campos - https://maps.app.goo.gl/exemplo");
   await objective.selectOption("Herança ou fração ideal");
 
